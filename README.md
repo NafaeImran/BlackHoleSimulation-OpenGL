@@ -30,7 +30,14 @@ u''(\phi) = -u\left(1 - \frac{3}{2}u^2\right), \quad \text{where } u = \frac{1}{
 $$
 
 Fourth-order Runge-Kutta (RK4) is used instead of first-order Euler integration because its $`O(h^4)`$ local truncation error preserves photon paths near the photon sphere without severe drift. However, evaluating four derivative samples per step makes real-time RK4 computationally expensive; reducing cost by increasing step size ($`d\phi`$) or capping maximum steps quickly degrades visual accuracy near the event horizon. This bottleneck motivates the second phase of the project: replacing per-frame ODE integration with Eric Bruneton’s precomputation approach.
+### Integration Trade-offs (Step Size vs. Step Budget)
 
+All renders below were captured from the same camera angle using RK4 integration (GPU frame rate capped at 143 FPS):
+
+| Reference (Tuned) | Coarse Step Size (`dphi_u = 0.01f`) | Insufficient Step Budget (`dphi_u = 0.0004f`) |
+| :---: | :---: | :---: |
+| ![Baseline](assets/rk4_baseline.png) | ![Coarse dphi](assets/rk4_coarse_dphi.png) | ![Low budget](assets/rk4_low_budget.png) |
+| `dphi_u = 0.001f`, `maxSteps_u = 7500` (~25–30 FPS)<br>Smooth gravitational lensing around the photon sphere and crisp background stars. | `dphi_u = 0.01f`, `maxSteps_u = 7500` (~143 FPS, capped)<br>Rays escape in fewer steps, but coarse angular steps accumulate error near the photon sphere and turn lensed stars blocky. | `dphi_u = 0.0004f`, `maxSteps_u = 7500` (~10 FPS)<br>Rays near the photon sphere saturate the 7,500-step budget before escaping, dropping frame rate and turning the inner lensed region black. |
 
 ## Dependencies & Build
 * **Requirements:** C++20 compiler, CMake ($\ge 3.20$), OpenGL 3.3+ (GLFW 3.4 and GLAD are vendored in `external/`; GLM 1.0.1 is fetched automatically via CMake)
